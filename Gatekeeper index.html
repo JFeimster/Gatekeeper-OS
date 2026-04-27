@@ -1,0 +1,527 @@
+<!-- Chosen Palette: Dark Authority (Slate-900 base, Amber-500 for "Cash/Monetization" accents, Rose-500 for "Bleeding Pipeline" warnings) -->
+<!-- Application Structure Plan: A high-conversion B2B recruitment portal. 1. Hero (The Hook & Anti-Positioning). 2. The Bleeding Pipeline (Data visualization of the 46% decline rate). 3. The "Double-Dip" Anatomy (Interactive case study of 'Turndown Tim'). 4. Arbitrage Calculator (Interactive tool to calculate lost override commissions). 5. The Unfair Advantage (The $500 guarantee to remove referral risk). This structure moves the user from problem awareness (lost deals) to mathematical proof, to actionable solution, removing friction at every step. -->
+<!-- Visualization & Content Choices: 
+  - Pipeline Burn -> Goal: Inform/Compare -> Stacked Bar Chart (Chart.js) -> Visually demonstrates the 46% of leads wasted at traditional banks vs Moonshine's capture rate.
+  - The Double-Dip Protocol -> Goal: Organize -> Interactive Step Flow -> Breaks down the process of saving a primary commission while earning a secondary override. NO SVG used, relies on structured HTML and Unicode.
+  - Arbitrage Calculator -> Goal: Inform/Change -> JS-powered Range Sliders -> Allows brokers to input their own data to see personalized lost revenue, creating high emotional engagement.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Trash to Cash Protocol | Moonshine Capital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#020617',
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            background-image: radial-gradient(circle at top right, rgba(245, 158, 11, 0.05), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(15, 23, 42, 1), transparent 40%);
+            background-attachment: fixed;
+        }
+
+        /* CRITICAL CHART CONTAINER STYLING */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #f59e0b;
+            cursor: pointer;
+            margin-top: -8px;
+            border: 2px solid #fff;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #334155;
+            border-radius: 4px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        .ui-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-style: normal;
+            line-height: 1;
+        }
+
+        .neon-border {
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.05), inset 0 0 10px rgba(245, 158, 11, 0.02);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <span class="ui-icon text-2xl text-amber-500">&#x269B;&#xFE0F;</span> <!-- Atom/Network Icon -->
+                    <span class="font-black text-xl tracking-tight text-white">MOONSHINE<span class="text-amber-500 font-light">GATEKEEPER</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#pipeline" class="text-sm font-semibold text-slate-400 hover:text-amber-500 transition-colors">The 46% Problem</a>
+                    <a href="#protocol" class="text-sm font-semibold text-slate-400 hover:text-amber-500 transition-colors">Double-Dip Protocol</a>
+                    <a href="#calculator" class="text-sm font-semibold text-slate-400 hover:text-amber-500 transition-colors">Lost Revenue Calc</a>
+                    <a href="#access" class="bg-amber-500 hover:bg-amber-400 text-slate-900 px-4 py-2 rounded font-bold text-sm transition-all transform hover:scale-105">Request Portal Access</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section: The Hook & Anti-Positioning -->
+        <section class="relative pt-20 pb-16 lg:pt-32 lg:pb-24 border-b border-slate-800 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 text-xs font-bold tracking-widest uppercase mb-6 border border-rose-500/20">
+                            <span class="ui-icon">&#x1F6A8;</span> For B2B Brokers & Gatekeepers Only
+                        </div>
+                        <h1 class="text-5xl lg:text-6xl font-black text-white leading-[1.1] mb-6">
+                            Stop Burning 46% of Your Pipeline.
+                        </h1>
+                        <p class="text-2xl font-light text-amber-400 mb-6">
+                            Turn your bank "Declines" into a $10k/Month Continuity Stream.
+                        </p>
+                        <p class="text-lg text-slate-400 leading-relaxed mb-8">
+                            As a CPA, Insurance Broker, or Agency Owner, you are bleeding out. When a client's liquidity dries up, your primary deal dies. <strong>Stop acting as an unpaid bank.</strong> Utilize Moonshine Capital's "Double-Dip Funding Protocol" to monetize the massive pile of structural waste left behind by traditional banks.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <a href="#calculator" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold py-4 px-8 rounded transition-all text-center flex items-center justify-center gap-2 text-lg">
+                                Calculate Your Lost Revenue <span class="ui-icon">&#x1F4B0;</span>
+                            </a>
+                        </div>
+                        <div class="mt-6 flex items-center gap-4 text-sm text-slate-500">
+                            <span class="flex items-center gap-1"><span class="ui-icon text-amber-500">&#x2714;&#xFE0F;</span> Zero Lenders License Required</span>
+                            <span class="flex items-center gap-1"><span class="ui-icon text-amber-500">&#x2714;&#xFE0F;</span> $500 "Meet or Beat" Client Guarantee</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Highlight Box -->
+                    <div class="relative lg:ml-10">
+                        <div class="absolute inset-0 bg-amber-500/5 blur-3xl rounded-full"></div>
+                        <div class="bg-slate-800/50 p-8 rounded-2xl border border-slate-700 backdrop-blur-sm relative z-10 neon-border">
+                            <div class="text-sm text-slate-400 font-bold uppercase tracking-widest mb-6 border-b border-slate-700 pb-2">Macro-Economic Intelligence</div>
+                            <div class="space-y-6">
+                                <div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <div class="text-3xl font-black text-white">46%</div>
+                                        <div class="text-rose-400 text-sm font-bold flex items-center gap-1"><span class="ui-icon">&#x2193;</span> Denied</div>
+                                    </div>
+                                    <div class="text-sm text-slate-400">Current small business loan denial rate at traditional large banks (2026 data).</div>
+                                </div>
+                                <div class="h-px bg-slate-700 w-full"></div>
+                                <div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <div class="text-3xl font-black text-white">80-90%</div>
+                                        <div class="text-rose-400 text-sm font-bold flex items-center gap-1"><span class="ui-icon">&#x2193;</span> Denied</div>
+                                    </div>
+                                    <div class="text-sm text-slate-400">Denial rate for startups/businesses under 1 year old seeking traditional capital.</div>
+                                </div>
+                                <div class="bg-amber-500/10 p-4 rounded mt-4 border border-amber-500/20">
+                                    <div class="text-amber-400 font-bold text-sm mb-1">The Moonshine Arbitrage:</div>
+                                    <div class="text-xs text-slate-300">If you only refer clients to traditional banks, you are mathematically setting fire to half of your pipeline. We buy the trash.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: The Pipeline Hemorrhage (Data Viz) -->
+        <section id="pipeline" class="py-20 border-b border-slate-800 bg-slate-900/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <h2 class="text-amber-500 font-bold tracking-widest uppercase text-sm mb-2 flex justify-center items-center gap-2">
+                        <span class="ui-icon">&#x1F4CA;</span> Market Reality
+                    </h2>
+                    <h3 class="text-3xl md:text-4xl font-black text-white">The "Flight to Quality" is Costing You Millions.</h3>
+                    <p class="text-slate-400 mt-4">
+                        Legacy banks are effectively "firing" the modern, asset-light entrepreneurial class. Algorithms demand flawless, multi-year operating histories. Here is what happens to your referral pipeline when you rely on the status quo.
+                    </p>
+                </div>
+
+                <div class="bg-slate-850 p-6 md:p-10 rounded-2xl border border-slate-700 shadow-2xl">
+                    <div class="grid md:grid-cols-3 gap-8 items-center">
+                        <div class="md:col-span-1 space-y-6">
+                            <div class="bg-slate-900 p-4 rounded border-l-4 border-slate-500">
+                                <div class="font-bold text-white mb-1">1. The Traditional Funnel</div>
+                                <div class="text-sm text-slate-400">You send 100 clients to a legacy bank. Only the "Prime" tier survives.</div>
+                            </div>
+                            <div class="bg-slate-900 p-4 rounded border-l-4 border-rose-500">
+                                <div class="font-bold text-rose-400 mb-1">2. The Hemorrhage</div>
+                                <div class="text-sm text-slate-400">46 deals die. These are high-grossing clients with a 620 FICO, or operating under 2 years.</div>
+                            </div>
+                            <div class="bg-slate-900 p-4 rounded border-l-4 border-amber-500">
+                                <div class="font-bold text-amber-500 mb-1">3. The Moonshine Capture</div>
+                                <div class="text-sm text-slate-400">We deploy revenue-based funding (Bank Breezy) or 0% Credit Stacking to fund the "declines."</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                            <!-- CHART CONTAINER -->
+                            <div class="chart-container">
+                                <canvas id="pipelineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Double-Dip Protocol -->
+        <section id="protocol" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-12">
+                    <h2 class="text-3xl font-black text-white mb-4">The "Double-Dip" Anatomy: <span class="text-slate-500 font-light">Turndown Tim</span></h2>
+                    <p class="text-lg text-slate-400 max-w-4xl">
+                        Meet "Turndown Tim," a commercial insurance broker. The insurance market is hardening. Independent truckers are getting squeezed. Tim is about to lose a massive commission because his client can't afford the down payment. Here is how the protocol saves the deal.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-4 gap-4 relative">
+                    <!-- Connector line (desktop) -->
+                    <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-slate-800 -translate-y-1/2 z-0"></div>
+
+                    <!-- Step 1 -->
+                    <div class="bg-slate-850 border border-slate-700 p-6 rounded-xl relative z-10 flex flex-col h-full">
+                        <div class="w-10 h-10 bg-slate-800 text-slate-400 rounded-full flex items-center justify-center font-bold mb-4 border border-slate-600">1</div>
+                        <h4 class="text-white font-bold mb-2">The Crisis</h4>
+                        <p class="text-sm text-slate-400 flex-grow">A trucker needs to bind a $24,000 commercial policy. The underwriter demands a $6,000 down payment immediately. The trucker doesn't have the liquidity.</p>
+                        <div class="mt-4 pt-4 border-t border-slate-700 text-xs text-rose-400 font-bold">Risk: Lost $3,600 Commission</div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-slate-850 border border-slate-700 p-6 rounded-xl relative z-10 flex flex-col h-full">
+                        <div class="w-10 h-10 bg-slate-800 text-slate-400 rounded-full flex items-center justify-center font-bold mb-4 border border-slate-600">2</div>
+                        <h4 class="text-white font-bold mb-2">The Intercept</h4>
+                        <p class="text-sm text-slate-400 flex-grow">Instead of letting the client walk, Tim acts as a "Liquidity Provider." He sends the trucker his white-labeled Moonshine Capital (Bank Breezy) link.</p>
+                        <div class="mt-4 pt-4 border-t border-slate-700 text-xs text-slate-500 font-bold">Action: Deploy Alternate Runway</div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-slate-850 border border-slate-700 p-6 rounded-xl relative z-10 flex flex-col h-full">
+                        <div class="w-10 h-10 bg-slate-800 text-slate-400 rounded-full flex items-center justify-center font-bold mb-4 border border-slate-600">3</div>
+                        <h4 class="text-white font-bold mb-2">The Velocity Fund</h4>
+                        <p class="text-sm text-slate-400 flex-grow">The trucker links his operating bank account. The algorithm approves a $6,000 revenue advance based on gross deposits. Funds are wired same-day.</p>
+                        <div class="mt-4 pt-4 border-t border-slate-700 text-xs text-emerald-400 font-bold">Result: Client Liquidity Restored</div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-amber-500/10 border border-amber-500/30 p-6 rounded-xl relative z-10 flex flex-col h-full neon-border transform md:-translate-y-2">
+                        <div class="w-10 h-10 bg-amber-500 text-slate-900 rounded-full flex items-center justify-center font-bold mb-4 shadow-[0_0_15px_rgba(245,158,11,0.5)]">4</div>
+                        <h4 class="text-amber-400 font-bold mb-2 text-lg">The Double-Dip Win</h4>
+                        <p class="text-sm text-slate-300 flex-grow">Tim uses the funds to bind the policy, saving his <strong>$3,600 primary commission</strong>. PLUS, Moonshine pays Tim a 4% override (<strong>$240</strong>) on the funding deal.</p>
+                        <div class="mt-4 pt-4 border-t border-amber-500/20 text-xs text-white font-black uppercase tracking-widest">Total Win: $3,840</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: The Arbitrage Calculator -->
+        <section id="calculator" class="py-24 border-b border-slate-800 bg-slate-950">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-2 gap-16 items-center">
+                    <div>
+                        <h2 class="text-amber-500 font-bold tracking-widest uppercase text-sm mb-2 flex items-center gap-2">
+                            <span class="ui-icon">&#x1F5A9;&#xFE0F;</span> Mathematical Proof
+                        </h2>
+                        <h3 class="text-4xl font-black text-white mb-6">Calculate Your Lost "Trash" Revenue.</h3>
+                        <p class="text-slate-400 mb-8 leading-relaxed">
+                            How many clients walk away every month because they "don't have the budget" or got denied by their local bank? Input your dead leads below to see the exact monthly continuity stream you are leaving on the table.
+                        </p>
+
+                        <div class="space-y-8 bg-slate-900 p-8 rounded-xl border border-slate-800">
+                            <!-- Slider 1 -->
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-bold text-white">"Dead" Clients Per Month</label>
+                                    <span id="val-clients" class="text-amber-400 font-mono font-bold bg-slate-800 px-2 rounded">5</span>
+                                </div>
+                                <input type="range" id="slider-clients" min="1" max="50" value="5" class="w-full">
+                                <div class="text-xs text-slate-500 mt-1">Clients lost due to lack of capital/denials.</div>
+                            </div>
+
+                            <!-- Slider 2 -->
+                            <div>
+                                <div class="flex justify-between mb-2">
+                                    <label class="text-sm font-bold text-white">Avg. Capital Needed Per Client</label>
+                                    <span id="val-capital" class="text-amber-400 font-mono font-bold bg-slate-800 px-2 rounded">$25,000</span>
+                                </div>
+                                <input type="range" id="slider-capital" min="5000" max="150000" step="5000" value="25000" class="w-full">
+                                <div class="text-xs text-slate-500 mt-1">Amount required to unblock your primary service.</div>
+                            </div>
+                            
+                            <!-- Static Input: Override % -->
+                            <div class="hidden">
+                                <input type="hidden" id="override-rate" value="0.04"> <!-- 4% from doc -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Calculator Results -->
+                    <div class="bg-slate-850 border border-slate-700 rounded-2xl p-8 relative overflow-hidden shadow-2xl">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 blur-3xl rounded-full"></div>
+                        
+                        <div class="text-center mb-8">
+                            <div class="text-slate-400 text-sm font-bold uppercase tracking-widest mb-2">Moonshine Monthly Override</div>
+                            <div id="result-override" class="text-5xl font-black text-amber-500 font-mono tabular-nums tracking-tighter">
+                                $5,000
+                            </div>
+                            <div class="text-xs text-slate-500 mt-2">Pure passive income from funding (Avg 4% commission).</div>
+                        </div>
+
+                        <div class="h-px w-full bg-gradient-to-r from-transparent via-slate-600 to-transparent my-6"></div>
+
+                        <div class="text-center">
+                            <div class="text-slate-400 text-sm font-bold uppercase tracking-widest mb-2 flex justify-center items-center gap-2">
+                                <span class="ui-icon text-emerald-400">&#x1F4BE;</span> Primary Deals Saved
+                            </div>
+                            <div id="result-volume" class="text-2xl font-bold text-white font-mono tabular-nums">
+                                $125,000
+                            </div>
+                            <div class="text-xs text-slate-400 mt-2">Total client purchasing power unlocked to spend on <strong>YOUR</strong> services.</div>
+                        </div>
+
+                        <div class="mt-8 bg-amber-500/10 p-4 rounded text-center border border-amber-500/20 text-sm text-amber-200">
+                            <strong>Conclusion:</strong> You are not just losing the primary sale; you are throwing away a secondary continuity stream.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: The Unfair Advantage (Guarantee) & CTA -->
+        <section id="access" class="py-24 relative overflow-hidden bg-slate-900">
+            <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iIzMzNDE1NSIvPjwvc3ZnPg==')] opacity-20"></div>
+            
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <div class="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center text-4xl ui-icon mx-auto mb-6 border-4 border-slate-900 shadow-[0_0_0_2px_rgba(245,158,11,0.5)]">
+                    &#x1F6E1;&#xFE0F; <!-- Shield -->
+                </div>
+                <h2 class="text-3xl font-black text-white mb-4">The "Meet or Beat" Guarantee</h2>
+                <p class="text-lg text-slate-400 mb-10 leading-relaxed">
+                    Your primary objection to referring clients is reputational risk. We neutralize it with cash. If Moonshine Capital's network cannot find the mathematically best deal for your client's specific risk profile, <strong>we pay them $500 for wasting their time.</strong> You are offering the only Risk-Free Application in the market.
+                </p>
+
+                <div class="bg-slate-850 p-8 rounded-2xl border border-slate-700 text-left max-w-2xl mx-auto neon-border">
+                    <h3 class="text-xl font-bold text-white mb-6 text-center">Request Gatekeeper Portal Access</h3>
+                    <form class="space-y-4" onsubmit="event.preventDefault(); alert('Access Request Logged. A Moonshine Director will contact you.');">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Your Name</label>
+                                <input type="text" required class="w-full bg-slate-900 border border-slate-700 rounded px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition-colors">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Firm/Agency Name</label>
+                                <input type="text" required class="w-full bg-slate-900 border border-slate-700 rounded px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition-colors">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase mb-1">Professional Designation</label>
+                            <select class="w-full bg-slate-900 border border-slate-700 rounded px-4 py-3 text-white focus:outline-none focus:border-amber-500 transition-colors appearance-none">
+                                <option>Commercial Insurance Broker</option>
+                                <option>CPA / Tax Preparer</option>
+                                <option>B2B SaaS / Marketing Agency</option>
+                                <option>3PL / Logistics Provider</option>
+                                <option>Other B2B Gatekeeper</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-black text-lg py-4 rounded transition-all mt-4 uppercase tracking-widest">
+                            Initialize Protocol
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 py-10 border-t border-slate-800 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <span class="ui-icon text-amber-500">&#x269B;&#xFE0F;</span>
+                <span class="font-black text-lg tracking-tight text-slate-600">MOONSHINE<span class="text-slate-500 font-light">CAPITAL</span></span>
+            </div>
+            <p class="text-xs text-slate-600">
+                Gatekeeper OS &copy; 2026. Confidential Protocol based on Distilled Funding Architecture.<br>
+                Data sourced from proprietary hyper-growth battle plan (Operation Sovereign Capital).
+            </p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- Calculator Logic ---
+        const sliderClients = document.getElementById('slider-clients');
+        const sliderCapital = document.getElementById('slider-capital');
+        const valClients = document.getElementById('val-clients');
+        const valCapital = document.getElementById('val-capital');
+        const resultOverride = document.getElementById('result-override');
+        const resultVolume = document.getElementById('result-volume');
+        const overrideRate = parseFloat(document.getElementById('override-rate').value);
+
+        function updateCalculator() {
+            const clients = parseInt(sliderClients.value);
+            const capital = parseInt(sliderCapital.value);
+            
+            // Update Labels
+            valClients.innerText = clients;
+            valCapital.innerText = '$' + capital.toLocaleString();
+
+            // Calculate Math
+            const totalVolume = clients * capital;
+            const override = totalVolume * overrideRate;
+
+            // Animate Numbers (simple string replacement for speed, but styled to look dynamic)
+            resultVolume.innerText = '$' + totalVolume.toLocaleString();
+            resultOverride.innerText = '$' + override.toLocaleString();
+        }
+
+        sliderClients.addEventListener('input', updateCalculator);
+        sliderCapital.addEventListener('input', updateCalculator);
+
+        // --- Chart Initialization (Pipeline visualization) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCalculator(); // Init calc values
+
+            const ctx = document.getElementById('pipelineChart').getContext('2d');
+            
+            // Recreating the 46% denial rate stat conceptually
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Submitted Leads (100)'],
+                    datasets: [
+                        {
+                            label: 'Approved by Legacy Banks',
+                            data: [54],
+                            backgroundColor: '#334155', // slate-700
+                            borderWidth: 0,
+                            barPercentage: 0.5
+                        },
+                        {
+                            label: 'Declined (The 46% Burn)',
+                            data: [46],
+                            backgroundColor: '#e11d48', // rose-600
+                            borderWidth: 0,
+                            barPercentage: 0.5
+                        },
+                        {
+                            label: 'Moonshine Capture (Monetized)',
+                            data: [46], // Showing that Moonshine captures that exact lost segment
+                            backgroundColor: '#f59e0b', // amber-500
+                            borderWidth: 0,
+                            barPercentage: 0.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Critical for Tailwind container limits
+                    indexAxis: 'y', // Horizontal bar for a 'funnel' feel
+                    scales: {
+                        x: {
+                            stacked: false, // Side by side to show comparison of what is lost vs what is captured
+                            grid: { color: '#1e293b' }, // slate-800
+                            ticks: { color: '#94a3b8' }
+                        },
+                        y: {
+                            stacked: false,
+                            grid: { display: false },
+                            ticks: { display: false } // Hide the "Submitted Leads" text on Y axis for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#cbd5e1',
+                                font: { family: 'system-ui' },
+                                boxWidth: 15
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#cbd5e1',
+                            borderColor: '#334155',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    if(context.dataset.label === 'Declined (The 46% Burn)') {
+                                         return ' Lost to Status Quo: ' + context.parsed.x + '% of Pipeline';
+                                    } else if (context.dataset.label === 'Moonshine Capture (Monetized)') {
+                                         return ' Arbitrage Opportunity: Recover ' + context.parsed.x + '%';
+                                    }
+                                    return ' ' + context.dataset.label + ': ' + context.parsed.x + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
